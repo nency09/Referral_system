@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Referral System - Earn Rewards</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .dashboard {
+            display: none;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+        }
+
+        .referral-link-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .referral-link-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .link-display {
+            display: flex;
+            gap: 10px;
+        }
+
+        .link-display input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+        }
+
+        .copy-btn {
+            padding: 12px 30px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .copy-btn:hover {
+            background: #218838;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .history-table th {
+            background: #f8f9fa;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: #f8f9fa;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .leaderboard {
+            margin-top: 30px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .rank {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #667eea;
+            margin-right: 20px;
+            min-width: 40px;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-info h4 {
+            margin-bottom: 5px;
+        }
+
+        .user-info p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎁 Referral System</h1>
+            <p>Refer friends and earn amazing rewards!</p>
+        </div>
+
+        <button class="logout-btn" id="logoutBtn" style="display: none;">Logout</button>
+
+        <!-- Auth Section -->
+        <div id="authSection" class="main-content">
+            <div class="card">
+                <h2>🔐 Login</h2>
+                <div id="loginAlert" class="alert"></div>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn">Login</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>📝 Sign Up</h2>
+                <div id="registerAlert" class="alert"></div>
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="registerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="registerEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="registerPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Referral Code (Optional)</label>
+                        <input type="text" id="registerReferralCode" placeholder="Enter referral code">
+                    </div>
+                    <button type="submit" class="btn btn-secondary">Sign Up</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboardSection" class="dashboard">
+            <div class="card">
+                <h2>📊 Your Dashboard</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3 id="totalReferrals">0</h3>
+                        <p>Total Referrals</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="successfulReferrals">0</h3>
+                        <p>Successful</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="pendingReferrals">0</h3>
+                        <p>Pending</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="totalRewards">₹0</h3>
+                        <p>Total Earned</p>
+                    </div>
+                </div>
+
+                <div class="referral-link-box">
+                    <h3>🔗 Your Referral Link</h3>
+                    <div class="link-display">
+                        <input type="text" id="referralLink" readonly>
+                        <button class="copy-btn" onclick="copyLink()">Copy</button>
+                    </div>
+                    <p style="margin-top: 10px; color: #666;">
+                        <strong>Your Code:</strong> <span id="referralCode"></span>
+                    </p>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab active" onclick="showTab('history')">Referral History</button>
+                    <button class="tab" onclick="showTab('leaderboard')">Leaderboard</button>
+                </div>
+
+                <div id="historyTab">
+                    <h3>📜 Referral History</h3>
+                    <div id="historyContent"></div>
+                </div>
+
+                <div id="leaderboardTab" style="display: none;">
+                    <h3>🏆 Top Referrers</h3>
+                    <div id="leaderboardContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let token = localStorage.getItem('token');
+
+        // Check if user is logged in
+        if (token) {
+            showDashboard();
+        }
+
+        // Get referral code from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const refCode = urlParams.get('ref');
+        if (refCode) {
+            document.getElementById('registerReferralCode').value = refCode;
+        }
+
+        // Login Form
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    token = data.token;
+                    localStorage.setItem('token', token);
+                    showAlert('loginAlert', 'Login successful!', 'success');
+                    setTimeout(() => showDashboard(), 1000);
+                } else {
+                    showAlert('loginAlert', data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('loginAlert', 'Login failed. Please try again.', 'error');
+            }
+        });
+
+        // Register Form
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const referralCode = document.getElementById('registerReferralCode').value;
+
+            console.log('Attempting registration...', { name, email });
+
+            try {
+                const response = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password, referralCode })
+                });
+
+                console.log('Response status:', response.status);
+                const data = await response.json();
+                console.log('Response data:', data);
+
+                if (data.success) {
+                    token = data.token;
+                    localStorage.setItem('token', token);
+                    showAlert('registerAlert', 'Registration successful! Redirecting...', 'success');
+                    setTimeout(() => showDashboard(), 1000);
+                } else {
+                    const errorMsg = data.errors ? 
+                        data.errors.map(e => e.message).join(', ') : 
+                        data.message;
+                    showAlert('registerAlert', errorMsg, 'error');
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                showAlert('registerAlert', 'Registration failed: ' + error.message, 'error');
+            }
+        });
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('token');
+            token = null;
+            location.reload();
+        });
+
+        // Show Dashboard
+        async function showDashboard() {
+            document.getElementById('authSection').style.display = 'none';
+            document.getElementById('dashboardSection').style.display = 'block';
+            document.getElementById('logoutBtn').style.display = 'block';
+
+            await loadDashboard();
+            await loadLeaderboard();
+        }
+
+        // Load Dashboard Data
+        async function loadDashboard() {
+            try {
+                const response = await fetch(`${API_URL}/referral/dashboard`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const stats = data.data.stats;
+                    document.getElementById('totalReferrals').textContent = stats.totalReferrals;
+                    document.getElementById('successfulReferrals').textContent = stats.successfulReferrals;
+                    document.getElementById('pendingReferrals').textContent = stats.pendingReferrals;
+                    document.getElementById('totalRewards').textContent = `₹${stats.totalRewardsEarned}`;
+                    document.getElementById('referralCode').textContent = stats.referralCode;
+                    document.getElementById('referralLink').value = stats.referralLink;
+
+                    // Load history
+                    const history = data.data.history;
+                    let historyHTML = '';
+
+                    if (history.length === 0) {
+                        historyHTML = '<p style="text-align: center; color: #666; padding: 20px;">No referrals yet. Share your link to get started!</p>';
+                    } else {
+                        historyHTML = '<table class="history-table"><thead><tr><th>User</th><th>Status</th><th>Reward</th><th>Date</th></tr></thead><tbody>';
+                        history.forEach(ref => {
+                            const date = new Date(ref.createdAt).toLocaleDateString();
+                            const statusClass = ref.status === 'REWARDED' ? 'badge-success' : 'badge-pending';
+                            historyHTML += `
+                                <tr>
+                                    <td>${ref.referredUser.name}</td>
+                                    <td><span class="badge ${statusClass}">${ref.status}</span></td>
+                                    <td>₹${ref.rewardAmount}</td>
+                                    <td>${date}</td>
+                                </tr>
+                            `;
+                        });
+                        historyHTML += '</tbody></table>';
+                    }
+
+                    document.getElementById('historyContent').innerHTML = historyHTML;
+                }
+            } catch (error) {
+                console.error('Failed to load dashboard:', error);
+            }
+        }
+
+        // Load Leaderboard
+        async function loadLeaderboard() {
+            try {
+                const response = await fetch(`${API_URL}/referral/leaderboard?limit=10`);
+                const data = await response.json();
+
+                if (data.success) {
+                    let leaderboardHTML = '';
+
+                    if (data.data.length === 0) {
+                        leaderboardHTML = '<p style="text-align: center; color: #666; padding: 20px;">No data yet.</p>';
+                    } else {
+                        data.data.forEach(user => {
+                            leaderboardHTML += `
+                                <div class="leaderboard-item">
+                                    <div class="rank">#${user.rank}</div>
+                                    <div class="user-info">
+                                        <h4>${user.name}</h4>
+                                        <p>${user.successfulReferrals} referrals • ₹${user.rewardBalance} earned</p>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+
+                    document.getElementById('leaderboardContent').innerHTML = leaderboardHTML;
+                }
+            } catch (error) {
+                console.error('Failed to load leaderboard:', error);
+            }
+        }
+
+        // Copy Link
+        function copyLink() {
+            const linkInput = document.getElementById('referralLink');
+            linkInput.select();
+            document.execCommand('copy');
+            alert('Referral link copied to clipboard!');
+        }
+
+        // Show Alert
+        function showAlert(id, message, type) {
+            const alert = document.getElementById(id);
+            alert.textContent = message;
+            alert.className = `alert alert-${type}`;
+            alert.style.display = 'block';
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 5000);
+        }
+
+        // Show Tab
+        function showTab(tab) {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (tab === 'history') {
+                document.getElementById('historyTab').style.display = 'block';
+                document.getElementById('leaderboardTab').style.display = 'none';
+            } else {
+                document.getElementById('historyTab').style.display = 'none';
+                document.getElementById('leaderboardTab').style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
